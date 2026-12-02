@@ -68,7 +68,8 @@ The pipeline runs through a single entry-point script, `main.py`.
 
 The project uses the Open-Meteo Forecast API.
 
-**API:** https://api.open-meteo.com/v1/forecast
+**API:** https://open-meteo.com/ 
+**API documentation:** https://open-meteo.com/en/docs
 
 **Location:** Copenhagen, Denmark
 
