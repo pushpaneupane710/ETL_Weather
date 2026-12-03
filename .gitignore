@@ -1,17 +1,14 @@
 
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
 
-# Environment variables
+.venv/
+__pycache__/
+*.pyc
+
 .env
 
-# Logs
-logs/
-*.log
+data/raw/*
+data/weather.db
 
+logs/*.log
 
-# macOS
 .DS_Store

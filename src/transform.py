@@ -2,37 +2,75 @@
 import pandas as pd
 
 
-def transform_weather_data(df):
+def transform_weather_data(raw_df, location_data):
 
-    # Rename time column
-    df = df.rename(columns={"time": "timestamp"})
+    print("\nTransforming weather data...")
 
-    # Convert timestamp
-    df["timestamp"] = pd.to_datetime(
-        df["timestamp"], errors="coerce"
+    df = raw_df.copy()
+
+    # 1. Rename API columns to business-friendly names
+    column_mapping = {
+        "time": "timestamp",
+        "temperature_2m": "temperature_celsius",
+        "relative_humidity_2m": "relative_humidity_percent",
+        "wind_speed_10m": "wind_speed_kmh",
+        "precipitation": "precipitation_mm",
+        "rain": "rain_mm",
+        "snowfall": "snowfall_cm",
+        "weather_code": "weather_code"
+    }
+
+    df.rename(
+        columns=column_mapping,
+        inplace=True
     )
 
-    # Remove invalid and duplicate timestamps
-    df = df.dropna(subset=["timestamp"])
-    df = df.drop_duplicates(subset=["timestamp"])
+    # 2. Convert timestamp
+    df["timestamp"] = pd.to_datetime(
+        df["timestamp"],
+        errors="coerce"
+    )
 
-    # Create date and hour columns
-    df["date"] = df["timestamp"].dt.date
+    # 3. Remove invalid timestamps
+    df.dropna(
+        subset=["timestamp"],
+        inplace=True
+    )
+
+    # 4. Remove duplicate records
+    df.drop_duplicates(
+        subset=["timestamp"],
+        keep="last",
+        inplace=True
+    )
+
+    # 5. Add location information
+    df["location"] = location_data["location"]
+    df["country"] = location_data["country"]
+    df["latitude"] = location_data["latitude"]
+    df["longitude"] = location_data["longitude"]
+    df["timezone"] = location_data["timezone"]
+
+    # 6. Extract date and hour
+    df["date"] = df["timestamp"].dt.strftime("%Y-%m-%d")
     df["hour"] = df["timestamp"].dt.hour
 
-    # Sort records by timestamp
-    df = df.sort_values("timestamp").reset_index(drop=True)
+    # 7. Sort chronologically
+    df.sort_values(
+        by="timestamp",
+        inplace=True
+    )
+
+    df.reset_index(
+        drop=True,
+        inplace=True
+    )
+
+    print(
+        f"Transformation completed: {len(df)} records."
+    )
+
+    print("\nTransformed columns:")
+    print(df.columns.tolist())
 
     return df
-
-if __name__ == "__main__":
-    from config.settings import RAW_DATA_DIR
-
-    file = sorted(RAW_DATA_DIR.glob("*.csv"))[-1]
-    df = pd.read_csv(file)
-
-    clean_df = transform_weather_data(df)
-
-    print(clean_df.head())
-    print("\nDataset shape:", clean_df.shape)
-    print("\nMissing values:\n", clean_df.isnull().sum())
